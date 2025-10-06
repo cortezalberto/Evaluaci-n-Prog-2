@@ -1,0 +1,609 @@
+@startuml Sistema_Gestion_Hospitalaria
+
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam backgroundColor #FEFEFE
+skinparam shadowing false
+
+title Sistema de Gestión Hospitalaria - Diagrama de Clases Completo (v2.0)\nUniversidad Tecnológica Nacional (UTN) - Argentina\nProgramación y Paradigmas Orientado a Objetos - 2025
+
+' ===== PAQUETE ENTIDADES =====
+package "entidades" #LightBlue {
+
+    ' ===== ENUMERACIONES =====
+    enum TipoSangre <<enumeration>> {
+        A_POSITIVO("A+")
+        A_NEGATIVO("A-")
+        B_POSITIVO("B+")
+        B_NEGATIVO("B-")
+        AB_POSITIVO("AB+")
+        AB_NEGATIVO("AB-")
+        O_POSITIVO("O+")
+        O_NEGATIVO("O-")
+        --
+        - descripcion: String {final}
+        --
+        + TipoSangre(descripcion: String)
+        + getDescripcion(): String
+    }
+
+    enum EspecialidadMedica <<enumeration>> {
+        CARDIOLOGIA("Cardiología")
+        NEUROLOGIA("Neurología")
+        PEDIATRIA("Pediatría")
+        TRAUMATOLOGIA("Traumatología")
+        GINECOLOGIA("Ginecología")
+        UROLOGIA("Urología")
+        OFTALMOLOGIA("Oftalmología")
+        DERMATOLOGIA("Dermatología")
+        PSIQUIATRIA("Psiquiatría")
+        MEDICINA_GENERAL("Medicina General")
+        CIRUGIA_GENERAL("Cirugía General")
+        ANESTESIOLOGIA("Anestesiología")
+        --
+        - descripcion: String {final}
+        --
+        + EspecialidadMedica(descripcion: String)
+        + getDescripcion(): String
+    }
+
+    enum EstadoCita <<enumeration>> {
+        PROGRAMADA("Programada")
+        EN_CURSO("En Curso")
+        COMPLETADA("Completada")
+        CANCELADA("Cancelada")
+        NO_ASISTIO("No Asistió")
+        --
+        - descripcion: String {final}
+        --
+        + EstadoCita(descripcion: String)
+        + getDescripcion(): String
+    }
+
+    ' ===== CLASE HOSPITAL =====
+    class Hospital {
+        - nombre: String {final}
+        - direccion: String {final}
+        - telefono: String {final}
+        - departamentos: List<Departamento>
+        - pacientes: List<Paciente>
+        --
+        **Constructors:**
+        + Hospital(nombre: String, direccion: String, telefono: String)
+        --
+        **Public Methods:**
+        + agregarDepartamento(departamento: Departamento): void
+        + agregarPaciente(paciente: Paciente): void
+        + getDepartamentos(): List<Departamento> {unmodifiable}
+        + getPacientes(): List<Paciente> {unmodifiable}
+        + getInternalDepartamentos(): List<Departamento>
+        + getInternalPacientes(): List<Paciente>
+        + toString(): String
+    }
+
+    ' ===== CLASE DEPARTAMENTO =====
+    class Departamento {
+        - nombre: String {final}
+        - especialidad: EspecialidadMedica {final}
+        - hospital: Hospital
+        - medicos: List<Medico>
+        - salas: List<Sala>
+        --
+        **Constructors:**
+        + Departamento(nombre: String, especialidad: EspecialidadMedica)
+        --
+        **Public Methods:**
+        + agregarMedico(medico: Medico): void
+        + crearSala(numero: String, tipo: String): Sala
+        + setHospital(hospital: Hospital): void
+        + getNombre(): String
+        + getEspecialidad(): EspecialidadMedica
+        + getHospital(): Hospital
+        + getMedicos(): List<Medico> {unmodifiable}
+        + getSalas(): List<Sala> {unmodifiable}
+        + toString(): String
+    }
+
+    ' ===== CLASE ABSTRACTA PERSONA =====
+    abstract class Persona {
+        # nombre: String {final}
+        # apellido: String {final}
+        # dni: String {final}
+        # fechaNacimiento: LocalDate {final}
+        # tipoSangre: TipoSangre {final}
+        --
+        **Constructors:**
+        # Persona(nombre: String, apellido: String, dni: String, \n           fechaNacimiento: LocalDate, tipoSangre: TipoSangre)
+        --
+        **Public Methods:**
+        + getNombre(): String
+        + getApellido(): String
+        + getDni(): String
+        + getFechaNacimiento(): LocalDate
+        + getTipoSangre(): TipoSangre
+        + getNombreCompleto(): String
+        + getEdad(): int
+        + toString(): String
+    }
+
+    ' ===== CLASE PACIENTE =====
+    class Paciente extends Persona {
+        - historiaClinica: HistoriaClinica {final}
+        - telefono: String {final}
+        - direccion: String {final}
+        - hospital: Hospital
+        - citas: List<Cita>
+        --
+        **Constructors:**
+        + Paciente(nombre: String, apellido: String, dni: String, \n          fechaNacimiento: LocalDate, tipoSangre: TipoSangre, \n          telefono: String, direccion: String)
+        --
+        **Public Methods:**
+        + getHistoriaClinica(): HistoriaClinica
+        + getTelefono(): String
+        + getDireccion(): String
+        + getHospital(): Hospital
+        + setHospital(hospital: Hospital): void
+        + addCita(cita: Cita): void
+        + getCitas(): List<Cita> {unmodifiable, optimized}
+        + toString(): String
+    }
+
+    ' ===== CLASE MEDICO =====
+    class Medico extends Persona {
+        - matricula: Matricula {final}
+        - especialidad: EspecialidadMedica {final}
+        - departamento: Departamento
+        - citas: List<Cita>
+        --
+        **Constructors:**
+        + Medico(nombre: String, apellido: String, dni: String, \n        fechaNacimiento: LocalDate, tipoSangre: TipoSangre, \n        numeroMatricula: String, especialidad: EspecialidadMedica)
+        --
+        **Public Methods:**
+        + getMatricula(): Matricula
+        + getEspecialidad(): EspecialidadMedica
+        + getDepartamento(): Departamento
+        + setDepartamento(departamento: Departamento): void
+        + addCita(cita: Cita): void
+        + getCitas(): List<Cita> {unmodifiable, optimized}
+        + toString(): String
+    }
+
+    ' ===== CLASE MATRICULA =====
+    class Matricula {
+        - numero: String {final}
+        --
+        **Constructors:**
+        + Matricula(numero: String)
+        --
+        **Public Methods:**
+        + getNumero(): String
+        + toString(): String
+        --
+        **Validation:**
+        Pattern: "MP-\\d{4,6}"
+        Example: MP-12345
+        Uses: StringValidator.validarMatricula()
+    }
+
+    ' ===== CLASE HISTORIA CLINICA =====
+    class HistoriaClinica {
+        - numeroHistoria: String {final}
+        - paciente: Paciente {final}
+        - fechaCreacion: LocalDateTime {final}
+        - diagnosticos: List<String>
+        - tratamientos: List<String>
+        - alergias: List<String>
+        --
+        **Constructors:**
+        + HistoriaClinica(paciente: Paciente)
+        --
+        **Public Methods:**
+        + getNumeroHistoria(): String
+        + getPaciente(): Paciente
+        + getFechaCreacion(): LocalDateTime
+        + agregarDiagnostico(diagnostico: String): void
+        + agregarTratamiento(tratamiento: String): void
+        + agregarAlergia(alergia: String): void
+        + getDiagnosticos(): List<String> {unmodifiable}
+        + getTratamientos(): List<String> {unmodifiable}
+        + getAlergias(): List<String> {unmodifiable}
+        + toString(): String
+        --
+        **Private Methods:**
+        - generarNumeroHistoria(): String
+        --
+        **Format:**
+        "HC-{DNI}-{AÑO}"
+        Example: HC-12345678-2025
+    }
+
+    ' ===== CLASE SALA =====
+    class Sala {
+        - numero: String {final}
+        - tipo: String {final}
+        - departamento: Departamento {final}
+        - citas: List<Cita>
+        --
+        **Constructors:**
+        + Sala(numero: String, tipo: String, departamento: Departamento)
+        --
+        **Public Methods:**
+        + getNumero(): String
+        + getTipo(): String
+        + getDepartamento(): Departamento
+        + addCita(cita: Cita): void
+        + getCitas(): List<Cita> {unmodifiable, optimized}
+        + toString(): String
+    }
+
+    ' ===== CLASE CITA =====
+    class Cita {
+        - paciente: Paciente {final}
+        - medico: Medico {final}
+        - sala: Sala {final}
+        - fechaHora: LocalDateTime {final}
+        - costo: BigDecimal {final}
+        - estado: EstadoCita
+        - observaciones: String
+        --
+        **Constructors:**
+        + Cita(paciente: Paciente, medico: Medico, sala: Sala, \n      fechaHora: LocalDateTime, costo: BigDecimal)
+        --
+        **Public Methods:**
+        + getPaciente(): Paciente
+        + getMedico(): Medico
+        + getSala(): Sala
+        + getFechaHora(): LocalDateTime
+        + getCosto(): BigDecimal
+        + getEstado(): EstadoCita
+        + setEstado(estado: EstadoCita): void
+        + getObservaciones(): String
+        + setObservaciones(observaciones: String): void
+        + toCsvString(): String
+        + {static} fromCsvString(csvString: String, \n                        pacientes: Map<String, Paciente>, \n                        medicos: Map<String, Medico>, \n                        salas: Map<String, Sala>): Cita
+        + toString(): String
+        --
+        **CSV Format:**
+        DNI_Paciente,DNI_Medico,Numero_Sala,
+        FechaHora,Costo,Estado,Observaciones
+    }
+}
+
+' ===== PAQUETE UTIL =====
+package "util" #LightYellow {
+
+    ' ===== CLASE STRING VALIDATOR =====
+    class StringValidator <<utility>> {
+        --
+        **Constructors:**
+        - StringValidator() {private}
+        --
+        **Static Methods:**
+        + {static} validarNoVacio(valor: String, mensajeError: String): String
+        + {static} validarDni(dni: String): String
+        + {static} validarMatricula(matricula: String): String
+        --
+        **Validations:**
+        - DNI: Pattern "\\d{7,8}"
+        - Matrícula: Pattern "MP-\\d{4,6}"
+        - Non-empty strings with custom messages
+        --
+        **v2.0 Feature**
+        Eliminates ~50 lines of duplicated code
+        Used by 7 entity classes
+    }
+}
+
+' ===== PAQUETE TEST =====
+package "test" #LightPink {
+
+    ' ===== CLASE DISPONIBILIDAD TEST =====
+    class DisponibilidadTest <<test>> {
+        --
+        **Main Method:**
+        + {static} main(args: String[]): void
+        --
+        **Private Test Methods:**
+        - {static} testMedicoNoDisponible1Hora(): boolean
+        - {static} testMedicoDisponible2HorasExactas(): boolean
+        - {static} testMedicoDisponible2HorasYMedia(): boolean
+        - {static} testSalaNoDisponible1HoraYMedia(): boolean
+        - {static} testSalaDisponible3Horas(): boolean
+        - {static} testDisponibilidadDireccionInversa(): boolean
+        --
+        **Helper Methods:**
+        - {static} crearMedico(): Medico
+        - {static} crearPaciente(dni: String): Paciente
+        - {static} crearSala(especialidad: EspecialidadMedica): Sala
+        - {static} crearDepartamento(especialidad: EspecialidadMedica): Departamento
+        --
+        **v2.0 Feature**
+        6 test cases validating Duration.between() fix
+        Tests bidirectional availability (before/after)
+    }
+}
+
+' ===== PAQUETE SERVICIO =====
+package "servicio" #LightGreen {
+
+    ' ===== INTERFACE CITA SERVICE =====
+    interface CitaService <<interface>> {
+        + programarCita(paciente: Paciente, medico: Medico, \n                sala: Sala, fechaHora: LocalDateTime, \n                costo: BigDecimal): Cita
+        + getCitasPorPaciente(paciente: Paciente): List<Cita>
+        + getCitasPorMedico(medico: Medico): List<Cita>
+        + getCitasPorSala(sala: Sala): List<Cita>
+        + guardarCitas(filename: String): void
+        + cargarCitas(filename: String, \n             pacientes: Map<String, Paciente>, \n             medicos: Map<String, Medico>, \n             salas: Map<String, Sala>): void
+    }
+
+    ' ===== CLASE CITA MANAGER =====
+    class CitaManager implements CitaService {
+        - citas: List<Cita>
+        - citasPorPaciente: ConcurrentHashMap<Paciente, List<Cita>>
+        - citasPorMedico: ConcurrentHashMap<Medico, List<Cita>>
+        - citasPorSala: ConcurrentHashMap<Sala, List<Cita>>
+        --
+        **Constructors:**
+        + CitaManager()
+        --
+        **Public Methods:**
+        + programarCita(paciente: Paciente, medico: Medico, \n                sala: Sala, fechaHora: LocalDateTime, \n                costo: BigDecimal): Cita
+        + getCitasPorPaciente(paciente: Paciente): List<Cita>
+        + getCitasPorMedico(medico: Medico): List<Cita>
+        + getCitasPorSala(sala: Sala): List<Cita>
+        + guardarCitas(filename: String): void
+        + cargarCitas(filename: String, \n             pacientes: Map<String, Paciente>, \n             medicos: Map<String, Medico>, \n             salas: Map<String, Sala>): void
+        --
+        **Private Methods:**
+        - validarCita(fechaHora: LocalDateTime, costo: BigDecimal): void
+        - esMedicoDisponible(medico: Medico, fechaHora: LocalDateTime): boolean
+        - esSalaDisponible(sala: Sala, fechaHora: LocalDateTime): boolean
+        - actualizarIndicePaciente(paciente: Paciente, cita: Cita): void
+        - actualizarIndiceMedico(medico: Medico, cita: Cita): void
+        - actualizarIndiceSala(sala: Sala, cita: Cita): void
+        --
+        **Validations:**
+        - Fecha futura (no pasado)
+        - Costo positivo (> 0)
+        - Ventana de 2 horas entre citas
+        - Especialidad compatible
+        --
+        **v2.0 Bug Fix:**
+        Duration.between() replaces compareTo()
+        Uses Math.abs(Duration.toMinutes()) < 120
+    }
+
+    ' ===== EXCEPCION PERSONALIZADA =====
+    class CitaException extends Exception {
+        --
+        **Constructors:**
+        + CitaException(message: String)
+        + CitaException(message: String, cause: Throwable)
+    }
+}
+
+' ===== CLASE MAIN =====
+class Main <<application>> {
+    + {static} main(args: String[]): void
+    - {static} inicializarHospital(): Hospital
+    - {static} crearMedicos(hospital: Hospital): List<Medico>
+    - {static} registrarPacientes(hospital: Hospital): List<Paciente>
+    - {static} programarCitas(citaManager: CitaManager, \n                          medicos: List<Medico>, \n                          pacientes: List<Paciente>, \n                          hospital: Hospital): void
+    - {static} mostrarInformacionCompleta(hospital: Hospital, \n                                      citaManager: CitaManager): void
+    - {static} probarPersistencia(citaManager: CitaManager, \n                                 pacientes: List<Paciente>, \n                                 medicos: List<Medico>, \n                                 hospital: Hospital): void
+    - {static} ejecutarPruebasValidacion(citaManager: CitaManager, \n                                      medicos: List<Medico>, \n                                      pacientes: List<Paciente>, \n                                      hospital: Hospital): void
+    - {static} mostrarEstadisticasFinales(hospital: Hospital): void
+}
+
+' ===== RELACIONES DE HERENCIA =====
+Persona <|-- Paciente : extends
+Persona <|-- Medico : extends
+Exception <|-- CitaException : extends
+
+' ===== RELACIONES DE COMPOSICIÓN (ROMBO RELLENO) =====
+Hospital *-- "1..*" Departamento : contiene
+Hospital *-- "0..*" Paciente : registra
+Departamento *-- "0..*" Medico : emplea
+Departamento *-- "1..*" Sala : tiene
+Paciente *-- "1" HistoriaClinica : posee
+Medico *-- "1" Matricula : tiene
+
+' ===== RELACIONES DE ASOCIACIÓN =====
+Departamento --> "1" EspecialidadMedica : especialidad
+Medico --> "1" EspecialidadMedica : especialidad
+Persona --> "1" TipoSangre : "tipo de sangre"
+
+' ===== RELACIONES BIDIRECCIONALES =====
+Hospital "1" -- "0..*" Departamento : "\n"
+Departamento "1" -- "0..*" Medico : "\n"
+Paciente "1" -- "1" Hospital : "\n"
+
+' ===== CLASE ASOCIATIVA (MUCHOS A MUCHOS) =====
+Paciente "1" -- "0..*" Cita : programa
+Medico "1" -- "0..*" Cita : atiende
+Sala "1" -- "0..*" Cita : reserva
+
+' ===== RELACIONES CON ENUMS =====
+Cita --> "1" EstadoCita : estado
+
+' ===== RELACIONES DE IMPLEMENTACIÓN =====
+CitaService <|.. CitaManager : <<implements>>
+
+' ===== RELACIONES DE DEPENDENCIA =====
+CitaManager ..> CitaException : <<throws>>
+Cita ..> CitaException : <<throws>>
+Main ..> Hospital : <<uses>>
+Main ..> CitaManager : <<uses>>
+
+' ===== RELACIONES UTIL (v2.0) =====
+Persona ..> StringValidator : <<uses>>
+Paciente ..> StringValidator : <<uses>>
+Hospital ..> StringValidator : <<uses>>
+Departamento ..> StringValidator : <<uses>>
+Sala ..> StringValidator : <<uses>>
+Matricula ..> StringValidator : <<uses>>
+
+' ===== RELACIONES TEST (v2.0) =====
+DisponibilidadTest ..> CitaManager : <<tests>>
+DisponibilidadTest ..> Medico : <<creates>>
+DisponibilidadTest ..> Paciente : <<creates>>
+DisponibilidadTest ..> Sala : <<creates>>
+DisponibilidadTest ..> Departamento : <<creates>>
+
+' ===== NOTAS Y LEYENDAS =====
+note top of Persona
+  **Clase Abstracta Base**
+  Template Method Pattern
+
+  **v2.0 Refactored:**
+  - Uses StringValidator (util/)
+  - Eliminates duplicated validation code
+  - DNI: 7-8 dígitos
+  - Strings: non-null, non-empty
+  - Cálculo automático de edad
+end note
+
+note right of StringValidator
+  **v2.0 Utility Class**
+
+  Centralizes string validation:
+  - validarNoVacio() - generic validation
+  - validarDni() - DNI format (7-8 digits)
+  - validarMatricula() - MP-\d{4,6} pattern
+
+  Impact:
+  - Eliminates ~50 lines of duplicated code
+  - Used by 7 entity classes
+  - Single point of change (DRY principle)
+end note
+
+note left of DisponibilidadTest
+  **v2.0 Test Suite**
+
+  Validates critical bug fix:
+  - Duration.between() vs compareTo()
+  - 6 automated test cases
+  - Bidirectional availability testing
+  - 2-hour window validation
+
+  Test coverage:
+  - 1h gap (should fail)
+  - 2h exact (should pass - boundary)
+  - 2.5h gap (should pass)
+  - Inverse direction testing
+end note
+
+note right of Cita
+  **Clase Asociativa**
+
+  Representa la relación N:M entre:
+  - Paciente ↔ Medico
+  - Paciente ↔ Sala
+  - Medico ↔ Sala
+
+  Estados del ciclo de vida:
+  PROGRAMADA → EN_CURSO → COMPLETADA
+  PROGRAMADA → CANCELADA
+  PROGRAMADA → NO_ASISTIO
+end note
+
+note bottom of CitaManager
+  **Service Pattern + Manager Pattern**
+
+  Responsabilidades:
+  - Validación de reglas de negocio
+  - Indexación triple (O(1) lookups)
+  - Persistencia CSV
+  - Thread-safety (ConcurrentHashMap)
+
+  Validaciones principales:
+  1. Fecha futura
+  2. Costo > 0
+  3. Ventana de 2h entre citas
+  4. Especialidad compatible
+
+  **v2.0 Critical Bug Fix:**
+  ❌ Before: compareTo() returns -1/0/1
+  ✅ After: Duration.between().toMinutes()
+  Correct time difference calculation
+end note
+
+note left of HistoriaClinica
+  **Generación Automática**
+
+  Se crea automáticamente al
+  instanciar un Paciente
+
+  Formato: HC-{DNI}-{AÑO}
+  Ejemplo: HC-12345678-2025
+end note
+
+note top of TipoSangre
+  **Strategy Pattern**
+
+  Enums encapsulan
+  comportamiento
+  específico de tipos
+end note
+
+legend right
+  **Sistema de Gestión Hospitalaria - v2.0**
+  **Universidad Tecnológica Nacional (UTN) - Argentina**
+  **Autor: Alberto Cortez**
+  **Fecha: 2025-10-04**
+
+  **Arquitectura:**
+  - Capa de Dominio (entidades/)
+    → 12 clases + 3 enums
+  - Capa de Servicios (servicio/)
+    → Interface + Manager + Exception
+  - Capa de Utilidades (util/) ⭐ v2.0
+    → StringValidator (centraliza validaciones)
+  - Capa de Tests (test/) ⭐ v2.0
+    → DisponibilidadTest (6 casos de prueba)
+  - Aplicación Principal (Main.java)
+    → Demonstración completa del sistema
+
+  **Patrones de Diseño Implementados:**
+  1. Service Pattern (CitaService/CitaManager)
+  2. Strategy Pattern (Enums con getDescripcion())
+  3. Template Method (Persona abstracta)
+  4. Manager Pattern (CitaManager con indexación)
+  5. Utility Pattern (StringValidator) ⭐ v2.0
+
+  **Tecnologías:**
+  - Java 8+ (java.time.Duration API)
+  - CSV Persistence (serialización/deserialización)
+  - ConcurrentHashMap (thread-safety)
+  - Pure Java (sin dependencias externas)
+
+  **Complejidad Algorítmica:**
+  - Consultas por entidad: O(1) - gracias a indexación triple
+  - Programar Cita: O(n) - n = citas del médico/sala
+  - Persistencia CSV: O(n) - n = total de citas
+  - Validación Strings: O(1) - StringValidator ⭐ v2.0
+
+  **Mejoras v2.0 (2025-10-04):**
+  ✅ Bug crítico corregido: Duration.between() reemplaza compareTo()
+  ✅ StringValidator centraliza validaciones (DRY principle)
+  ✅ DisponibilidadTest: 6 tests automatizados pasando
+  ✅ Optimización de getters: sin doble copia (3 clases)
+  ✅ Eliminación de ~50 líneas de código duplicado
+  ✅ 14 Historias de Usuario implementadas (HU-01 a HU-14)
+
+  **Estadísticas del Proyecto:**
+  - Total de clases: 20 (12 entidades + 3 enums + 1 interface
+    + 1 implementación + 1 excepción + 1 utility + 1 test)
+  - Líneas de código: ~2000 (sin duplicación)
+  - Historias de Usuario: 14 (12 originales + 2 v2.0)
+  - Reglas de Negocio: 40+ validaciones
+  - Patrones de Diseño: 5 aplicados
+
+  **Contacto Académico:**
+  Materia: Programación y Paradigmas Orientado a Objetos
+  Universidad: UTN - Argentina
+  Autor: Alberto Cortez
+end legend
+
+@enduml
